@@ -1,0 +1,35 @@
+[
+{
+  "model": "study.character",
+  "pk": 1,
+  "fields": {
+    "hanzi": "吃",
+    "pinyin": "chī",
+    "definition": "to eat",
+    "hsk_level": 1,
+    "stroke_count": 6
+  }
+},
+{
+  "model": "study.character",
+  "pk": 2,
+  "fields": {
+    "hanzi": "人",
+    "pinyin": "rén",
+    "definition": "person",
+    "hsk_level": 1,
+    "stroke_count": 2
+  }
+},
+{
+  "model": "study.character",
+  "pk": 3,
+  "fields": {
+    "hanzi": "十",
+    "pinyin": "shí",
+    "definition": "ten",
+    "hsk_level": 1,
+    "stroke_count": 2
+  }
+}
+]
