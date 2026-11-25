@@ -1,0 +1,20 @@
+{% extends "accounts/base.html" %}{% block title %}Study {{ deck.name }} · HanziFlow{% endblock %}{% block content %}
+<div class="topline"><div><h1>{{ deck.name }}</h1><p class="muted">{{ remaining_count }} due · {{ reviewed_count }} reviewed today</p></div><a href="{% url 'deck_detail' deck.id %}">Back to deck</a></div>
+{% if card %}<section class="card"><p class="muted" style="text-align:center">Prompt · HSK {{ card.character.hsk_level }} · {{ card.character.stroke_count }} strokes</p><h2 style="text-align:center">{{ card.character.definition }}</h2>
+<canvas id="writing-pad" class="writing-pad" aria-label="Practice writing the Chinese character here"></canvas><p class="muted">Write the character from memory, then reveal the answer to check.</p><button class="button secondary" type="button" id="clear-pad">Clear writing</button>
+{% if revealed %}<hr><div class="hanzi" lang="zh">{{ card.character.hanzi }}</div><p style="text-align:center"><strong>{{ card.character.pinyin }}</strong> · {{ card.character.definition }}</p><p style="text-align:center" class="muted">How well did you remember it?</p><form method="post" class="actions" style="justify-content:center">{% csrf_token %}<input type="hidden" name="action" value="rate"><input type="hidden" name="card_id" value="{{ card.id }}"><button name="rating" value="again">Again</button><button name="rating" value="hard">Hard</button><button name="rating" value="good">Good</button><button name="rating" value="easy">Easy</button></form>
+{% else %}<form method="post" id="reveal-form" style="text-align:center;margin-top:20px">{% csrf_token %}<input type="hidden" name="action" value="reveal"><input type="hidden" name="card_id" value="{{ card.id }}"><input type="hidden" name="drawing_data" id="drawing-data"><button type="submit">Reveal answer</button></form>{% endif %}</section>
+{{ drawing_data|json_script:"saved-drawing" }}
+<script>
+(() => { const canvas = document.getElementById('writing-pad'); const ctx = canvas.getContext('2d'); let drawing = false;
+function resize() { const ratio = window.devicePixelRatio || 1; const box = canvas.getBoundingClientRect(); canvas.width = box.width * ratio; canvas.height = box.height * ratio; ctx.scale(ratio, ratio); ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = '#245c43'; }
+function point(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX-r.left, y: e.clientY-r.top }; }
+canvas.addEventListener('pointerdown', e => { drawing = true; canvas.setPointerCapture(e.pointerId); const p = point(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); });
+canvas.addEventListener('pointermove', e => { if (!drawing) return; const p = point(e); ctx.lineTo(p.x,p.y); ctx.stroke(); });
+canvas.addEventListener('pointerup', () => drawing = false); canvas.addEventListener('pointercancel', () => drawing = false);
+document.getElementById('clear-pad').addEventListener('click', () => ctx.clearRect(0,0,canvas.width,canvas.height)); resize();
+const revealForm = document.getElementById('reveal-form'); if (revealForm) revealForm.addEventListener('submit', () => { document.getElementById('drawing-data').value = canvas.toDataURL(); });
+const savedDrawing = JSON.parse(document.getElementById('saved-drawing').textContent); if (savedDrawing) { const sketch = new Image(); sketch.onload = () => ctx.drawImage(sketch, 0, 0, canvas.clientWidth, canvas.clientHeight); sketch.src = savedDrawing; }
+})();
+</script>
+{% else %}<section class="card"><h2>You’re caught up</h2><p>No cards are due in this deck right now. Good work.</p><div class="actions"><a class="button" href="{% url 'deck_detail' deck.id %}">View deck</a><a class="button secondary" href="{% url 'dashboard' %}">Dashboard</a></div></section>{% endif %}{% endblock %}

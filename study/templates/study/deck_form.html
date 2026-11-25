@@ -1,0 +1,5 @@
+{% extends "accounts/base.html" %}{% block title %}{{ heading }} · HanziFlow{% endblock %}{% block content %}<section class="card"><h1>{{ heading }}</h1><form method="post">{% csrf_token %}{{ form.non_field_errors }}
+<label for="{{ form.name.id_for_label }}">Deck name</label>{{ form.name }}{{ form.name.errors }}
+<label for="{{ form.description.id_for_label }}">Description</label>{{ form.description }}{{ form.description.errors }}
+<h2>Choose characters</h2><p class="muted">Select one or more characters. You can change this later.</p>{{ form.characters.errors }}<div class="character-options">{{ form.characters }}</div>
+<div class="actions" style="margin-top:24px"><button type="submit">Save deck</button><a class="button secondary" href="{% if deck %}{% url 'deck_detail' deck.id %}{% else %}{% url 'deck_list' %}{% endif %}">Cancel</a></div></form></section>{% endblock %}

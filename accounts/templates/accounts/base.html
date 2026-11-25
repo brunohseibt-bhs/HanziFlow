@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}HanziFlow{% endblock %}</title>
+<style>
+* { box-sizing: border-box; } body { margin: 0; background: #9ecacc; color: #20392f; font: 17px/1.6 system-ui, sans-serif; }
+header { background: white; border-bottom: 1px solid #4dc6d4; padding: 20px max(24px, calc((100% - 1000px)/2)); display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.brand { color: #245c43; font-size: 24px; font-weight: 750; text-decoration: none; } main { max-width: 1000px; margin: 60px auto; padding: 0 24px; }
+.card { background: white; border: 1px solid #4dc6d4; border-radius: 16px; padding: 32px; } .login { max-width: 500px; margin: auto; } h1 { line-height: 1.2; margin-top: 0; } .muted { color: #597065; }
+label { display: block; font-weight: 600; margin-top: 18px; } input, textarea { width: 100%; padding: 12px; font: inherit; border: 1px solid #81988a; border-radius: 8px; } button, .button { display: inline-block; background: #245c43; color: white; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; text-decoration: none; cursor: pointer; } button:hover, .button:hover { background: #194631; color: white; } .button.secondary { background: #eaf3ef; color: #245c43; } .login button { width: 100%; margin-top: 24px; } .errorlist, .error { color: #a12424; } .stat { font-size: 40px; font-weight: 700; margin: 0; } .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-top: 32px; } form { margin: 0; } .topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; } .deck-list { display: grid; gap: 16px; } .deck-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; } .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .helptext { display: block; color: #597065; font-size: 14px; } .hanzi { font-size: 72px; line-height: 1.2; text-align: center; margin: 18px; } .writing-pad { width: 100%; height: 190px; border: 2px dashed #81988a; border-radius: 12px; background: #fbfdfc; touch-action: none; } .character-options { columns: 2; } .character-options label { break-inside: avoid; font-weight: 400; margin: 8px 0; } .character-options input { width: auto; } form.inline { display: inline; } a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #c48621; outline-offset: 3px; }
+</style>
+</head>
+<body><header><a class="brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}">汉字 HanziFlow</a>{% if user.is_authenticated %}<nav class="actions"><a href="{% url 'dashboard' %}">Dashboard</a><a href="{% url 'deck_list' %}">My decks</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form></nav>{% endif %}</header>
+<main>{% block content %}{% endblock %}</main></body></html>

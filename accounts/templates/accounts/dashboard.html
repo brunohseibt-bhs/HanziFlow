@@ -1,0 +1,14 @@
+{% extends "accounts/base.html" %}
+{% block title %}Dashboard · HanziFlow{% endblock %}
+{% block content %}
+<div class="topline"><div><h1>Welcome, {{ user.username }}</h1><p class="muted">Your Chinese study at a glance.</p></div><a class="button" href="{% url 'deck_create' %}">Create a deck</a></div>
+<div class="grid">
+  <section class="card"><h2>Due to study</h2><p class="stat">{{ due_count }}</p><p class="muted">Cards across your decks</p></section>
+  <section class="card"><h2>Your decks</h2><p class="stat">{{ deck_count }}</p><p class="muted">Personal study lists</p></section>
+  <section class="card"><h2>Reviews completed</h2><p class="stat">{{ review_count }}</p><p class="muted">Saved review attempts</p></section>
+</div>
+<section class="card" style="margin-top:32px"><div class="topline"><h2>Your decks</h2><a href="{% url 'deck_list' %}">View all</a></div>
+{% if decks %}<div class="deck-list">{% for deck in decks|slice:":4" %}<div class="deck-row"><div><strong><a href="{% url 'deck_detail' deck.id %}">{{ deck.name }}</a></strong><div class="muted">{{ deck.deck_cards.count }} character{{ deck.deck_cards.count|pluralize }}</div></div><a class="button secondary" href="{% url 'study_session' deck.id %}">Study</a></div>{% endfor %}</div>
+{% else %}<p class="muted">You haven’t created a deck yet. Choose characters from the library and make your first study deck.</p><a class="button" href="{% url 'deck_create' %}">Create your first deck</a>{% endif %}</section>
+<p class="muted">Character library: {{ character_count }} available characters</p>
+{% endblock %}

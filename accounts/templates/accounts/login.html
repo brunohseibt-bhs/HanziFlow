@@ -1,0 +1,13 @@
+{% extends "accounts/base.html" %}
+{% block title %}Log in · HanziFlow{% endblock %}
+{% block content %}<section class="card login"><h1>Welcome Back!</h1><p class="muted">Log in to continue your Chinese character practice.</p>
+<form method="post">{% csrf_token %}
+{{ form.non_field_errors }}
+<label for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}{{ form.username.errors }}
+<label for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}{{ form.password.errors }}
+{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+<button type="submit">Continue Studying</button>
+</form>
+<p class="muted">New to HanziFlow? <a href="{% url 'signup' %}">Create an account</a></p>
+</section>
+{% endblock %}
