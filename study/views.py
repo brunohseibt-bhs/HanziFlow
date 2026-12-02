@@ -1,5 +1,3 @@
-from datetime import timedelta
-
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Q
@@ -83,25 +81,18 @@ def study_session(request, deck_id):
             return redirect("study_session", deck_id=deck.pk)
 
         with transaction.atomic():
-            old_interval = card.interval_days
-            if rating == "again":
-                interval = 0
-                next_review = timezone.now() + timedelta(minutes=10)
-            elif rating == "hard":
-                interval = max(1, round(old_interval * 1.2)) if old_interval else 1
-                next_review = timezone.now() + timedelta(days=interval)
-            elif rating == "good":
-                interval = max(3, old_interval * 2) if old_interval else 3
-                next_review = timezone.now() + timedelta(days=interval)
-            else:
-                interval = max(7, round(old_interval * 2.5)) if old_interval else 7
-                next_review = timezone.now() + timedelta(days=interval)
-
-            card.interval_days = interval
-            card.repetition_count += 1
-            card.next_review_at = next_review
-            card.save(update_fields=["interval_days", "repetition_count", "next_review_at"])
-            ReviewRecord.objects.create(deck_character=card, rating=rating, interval_days=interval)
+            card.schedule_review(rating)
+            card.save(update_fields=[
+                "interval_days",
+                "repetition_count",
+                "ease_factor",
+                "next_review_at",
+            ])
+            ReviewRecord.objects.create(
+                deck_character=card,
+                rating=rating,
+                interval_days=card.interval_days,
+            )
 
         request.session.pop(revealed_key, None)
         request.session.pop(f"hanzi_drawing_{deck.pk}", None)
